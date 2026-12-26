@@ -61,13 +61,13 @@ C:\Users\<你的用户名>\.config\alma\plugins\workbuddy-provider\
 - **非官方接口**：本插件调的是 WorkBuddy 客户端使用的接口，并非开放给第三方的官方 API。上游一旦收紧限制（例如加强客户端校验），接口可能失效。账号额度是你自己的，请自行评估风险。
 - **积分扣费**：除模型名标注「免费」的活动外，调用会按上游倍率**真实消耗你自己账号的积分**。
 - **套餐限制**：个人免费版账号调用部分模型（如部分 `gpt-*` 型号）会被上游以 `model_tier` 错误拒绝，插件会把原因原样返回，换模型即可。
-- **隐私与存储**：token 保存在本机 Alma 的插件存储目录（`plugin-storage/workbuddy-provider/credentials.json`，权限设为仅当前用户可读写），不会外传。代理只监听 `127.0.0.1`，外部机器无法访问。
+- **隐私与存储**：token 保存在本机 Alma 的插件存储目录（`plugin-storage/workbuddy-provider/credentials.json`，不随插件目录一起分发），不会上传给任何第三方；代理只监听 `127.0.0.1`，外部机器无法访问。文件的访问权限在 macOS / Linux 上限制为当前用户（`0600`），Windows 下继承所在目录的用户权限。
 
 ## 环境变量（可选）
 
 | 变量 | 作用 | 默认值 |
 | --- | --- | --- |
-| `WORKBUDDY_PROXY_PORT` | 本地代理端口（固定端口便于多实例复用） | `17992`（写死在插件入口） |
+| `WORKBUDDY_PROXY_PORT` | 本地代理端口（仅在手动单独运行 `proxy.mjs` 时生效；作为插件运行时由入口固定为 `17992`） | `0`（单独运行时自动分配） |
 | `WORKBUDDY_CN_BASE` | 自定义国内网关（上游插件支持的白名单域名） | 空（内置 `https://copilot.tencent.com`） |
 | `WORKBUDDY_NODE` | 指定运行 `proxy.mjs` 的 node 可执行文件路径 | 自动探测 |
 
