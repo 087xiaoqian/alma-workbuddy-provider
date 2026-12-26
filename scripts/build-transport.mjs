@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * Maintainer script (build-time only): bundles the protocol transport from a
- * locally installed `dsh-connect-workbuddy` package into ../transport.js.
+ * an upstream MIT-licensed protocol package into ../transport.js.
  *
- * Users running the plugin do NOT need DeepSeek Harness or dsh-connect-workbuddy
- * installed — transport.js is committed to the repo and loaded at runtime.
+ * Users running the plugin do NOT need this package installed — transport.js is
+ * committed to the repo and loaded at runtime.
  *
  * Usage (from the repo root, with bun on PATH):
  *   node scripts/build-transport.mjs
@@ -17,11 +17,11 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const DSH_HOME = process.env.WORKBUDDY_DSH_HOME || path.join(os.homedir(), '.dsh')
+const SOURCE_HOME = process.env.WORKBUDDY_TRANSPORT_SOURCE_HOME || path.join(os.homedir(), '.dsh')
 const BUN = process.env.WORKBUDDY_TRANSPORT_BUN || 'bun'
 
 function findChunk() {
-  const profilesDir = path.join(DSH_HOME, 'profiles')
+  const profilesDir = path.join(SOURCE_HOME, 'profiles')
   for (const p of fs.readdirSync(profilesDir)) {
     const lib = path.join(profilesDir, p, 'node_modules', 'dsh-connect-workbuddy', 'lib')
     try {
@@ -29,15 +29,15 @@ function findChunk() {
       if (f) return path.join(lib, f)
     } catch {}
   }
-  throw new Error(`dsh-connect-workbuddy chunk not found under ${profilesDir} (set WORKBUDDY_DSH_HOME)`)
+  throw new Error(`upstream protocol chunk not found under ${profilesDir} (set WORKBUDDY_TRANSPORT_SOURCE_HOME)`)
 }
 
 const chunk = findChunk().replaceAll('\\', '/')
 const tmpDir = path.join(ROOT, '.build-tmp')
 fs.mkdirSync(tmpDir, { recursive: true })
 const entryPath = path.join(tmpDir, 'transport-entry.mjs')
-// Named imports below map to dsh-connect-workbuddy's internal chunk exports (minified
-// symbol names); if a new version of dsh-connect-workbuddy renames them, update here.
+// Named imports below map to the upstream chunk's internal (minified) exports;
+// update them here if a newer upstream version renames those symbols.
 fs.writeFileSync(entryPath, `import * as hb from ${JSON.stringify(chunk)}
 export const WorkBuddyUpstreamClient = hb.Tt
 export const prepareChatBody = hb.nn
