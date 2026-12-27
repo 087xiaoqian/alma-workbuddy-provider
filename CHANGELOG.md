@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1
+
+- 修复：manifest 漏了 `notifications` 权限，导致所有提示弹窗（领取成功、已在浏览器打开、登录结果等）被 Alma 静默拒绝（日志 `Missing notification permission`）。已补上该权限。
+
 ## 1.8.0
 
 首个开源聚合版：把原来的单平台 `workbuddy-provider` 升级为多平台聚合插件 `ai-model-hub`，一次安装覆盖 9 家平台（WorkBuddy 国内/国际、WPS 灵犀、MiniMax Code、Loomy、ZCode、ModelScope 魔搭、千问办公、AutoClaw、豆包）。
